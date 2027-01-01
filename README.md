@@ -336,6 +336,38 @@ Unlike passive motherboard bifurcation (which consumes CPU lanes and routes peer
 | **`vLLM` + Ray / `NCCL` / `RCCL`** | **Tensor Parallel (TP) + Expert Parallel (EP)** | Matched GPUs on PEX switch or RDMA | Fastest throughput; requires low-latency fabric | [Spheron](https://www.spheron.network/blog/gpu-networking-infiniband-roce-spectrum-x-guide/) |
 | **`Prima.cpp` / `distributed-llama`** | Low-bandwidth split | Mixed everyday devices over Wi-Fi/1GbE | Niche/experimental | [`Prima.cpp` paper](https://arxiv.org/html/2504.08791v3), [XERJ](https://xerj.org/compare/exo-vs-distributed-llama-2026) |
 
+#### RAM over PCIe (`CXL` Type-3 Memory Expanders)
+CXL runs over the PCIe 5.0/6.0/7.0 physical layer to expose extra DDR4/DDR5 directly as **byte-addressable NUMA/`DAX` memory** via `CXL.mem` ([TensorCore guide](https://tensorcore.si/what-is-cxl/), [arXiv Dec 2026](https://arxiv.org/html/2612.13607)).
+* **No consumer CPU support:** Desktop Ryzen/Core CPUs lack **CXL root-port support and firmware hooks** even on PCIe 5.0 slots—you need **AMD EPYC `9004`/`9005`/`9006`**, **Intel Xeon (`Sapphire Rapids`+ / `Xeon 6`)**, or **`TRX50`/`W790`** workstation boards ([Tom's Hardware](https://www.tomshardware.com/pc-components/ram/expansion-card-lets-you-insert-512gb-of-extra-ddr5-memory-into-your-pcie-slot-cxl-2-0-aic-designed-for-trx50-and-w790-workstation-motherboards), [buying guide](https://electronics.alibaba.com/buyingguides/pcie-ram-expansion-card-cxl-vs-nvme-reality-check)).
+* **Form factors & pricing:** PCIe RDIMM carrier AICs (e.g., 512 GB DDR5 CXL 2.0 for `TRX50`/`W790`) and `E3.S-2T` modules like **Micron `CZ120`** (128 GB listed at **\$2,807.00** on eBay [Mem-Store](https://www.ebay.com/str/memstore/Other/_i.html?store_cat=1); [256 GB listing](https://www.ebay.com/itm/326777356302)).
+* **AI reality check:** Weak for solo LLM token generation (PCIe latency/bandwidth lags multi-channel local DRAM; Marvell's [HotStorage 2026 slides](https://www.hotstorage.org/2026/slides/CXL_Memory_LLM_Inference.pdf) note CXL DMA-P2P sitting below NVMe-GDS on KV-range reads/writes, [`r/LocalLLaMA`](https://www.reddit.com/r/LocalLLaMA/comments/1jm36yg/cxl_slot_ram_into_your_pcie_slot_great_for/)). Where it *does* help: **KV-cache offloading (`vLLM` + `LMCache`)**, RAG embeddings ([IEEE CA 2026](https://www.computer.org/csdl/journal/ca/2026/02/11642129/2iSPsYOsLx6), [Astera Labs](https://www.asteralabs.com/resources/blog/breaking-through-the-memory-wall-how-cxl-transforms-rag-and-kv-cache-performance/)), and recycling cheap DDR4 DIMMs into DDR5-only servers (Meta's CXL 2.0 DDR4-2400 bridge, [Tom's Hardware](https://www.tomshardware.com/pc-components/dram/meta-fights-soaring-hardware-costs-by-reusing-old-ddr4-server-memory-in-new-ddr5-only-servers-custom-cxl-2-0-chip-marries-legacy-ddr4-2400-with-cutting-edge-ddr5-6400)). As of Dec 2026, there are still **no certified CXL switches** shipping broadly ([Tom's Hardware](https://www.tomshardware.com/pc-components/dram/the-cxl-state-of-play-in-2026-ddr4-returns-to-servers-no-certified-switches-yet-and-memory-pooling-limited-to-one-confirmed-deployment)).
+
+---
+
+### 15. Memory Bandwidth & What Actually Makes Sense for Adding More RAM
+
+For LLM decode, **raw memory bandwidth (GB/s) sets your token-generation ceiling**, while **capacity (GB) sets which model + KV cache fits at all**. Adding slower RAM only helps when it keeps a model *out* of swap/NVMe—or when you're running sparse **MoE** models that only read a small fraction of parameters per token.
+
+| Memory Tier | Typical Peak Bandwidth | Typical Capacity | Practical Role for Local LLMs |
+| --- | --- | --- | --- |
+| **Consumer Dual-Channel DDR4-3200 / DDR5-6000** | ~`51` / `96 GB/s` (theoretical) | 32–192 GB | Fine for **MoE expert offloading** (`--n-cpu-moe`) and KV cache; painful for large *dense* models |
+| **PCIe 4.0 / 5.0 x16 Link (bottleneck)** | ~`32` / `64 GB/s` unidirectional | — | Sets the real ceiling when crossing PCIe (GPU↔RAM offload, CXL, or multi-GPU without P2P) |
+| **CXL Type-3 (`x8`/`x16` PCIe 5.0)** | ~`32–64 GB/s` link (higher latency) | 128–512 GB/card | Enterprise KV-cache tiering & recycled DDR4; **skip for solo home LLM decode** |
+| **8-Channel EPYC DDR4-3200** | ~`205 GB/s` theoretical | 256 GB–1 TB+ | **Best cheap high-capacity homelab play**—beats CXL on both bandwidth & cost ([`r/homelab`](https://www.reddit.com/r/homelab/comments/1nhbs0p/gigabyte_drops_a_stealthy_512gb_memory_card_that/)) |
+| **Strix Halo / Gorgon Halo (Unified)** | `256–273 GB/s` ([TechRadar](https://www.techradar.com/pro/gmktec-evo-x5-pro-mini-pc-review)) | 128–192 GB | Quiet desktop/laptop fit for 70B+ and long-context MoEs |
+| **Apple `M1 Max` → `M3 Ultra` → `M5 Ultra`** | `400` → `819` → `1,200 GB/s` ([Apple](https://www.apple.com/mac-studio/)) | 64–512 GB | Best unified-memory decode bandwidth; M5 Ultra 512 GB is **\$22,299+** ([MacRumors](https://www.macrumors.com/2026/10/28/mac-studio-m5-ultra-512gb-ram/)) |
+| **12-Channel Server DDR5 (`Xeon 6979P`)** | `614 GB/s` ([Dell](https://www.dell.com/en-us/infohub/articles/cpu-gpu-co-serving-performance-analysis-for-maximizing-ai-inference-throughput)) | 512 GB–2 TB+ | Fast enough for serious CPU/MoE co-serving |
+| **Desktop / Pro GDDR6/6X (`MI25` / `B70` / `3090`)** | `484` / `608` / `936 GB/s` ([`ruby-gfx900`](https://github.com/vega-bench/ruby-gfx900/blob/gfx900-mi25/README.md), [Tom's Hardware](https://www.tomshardware.com/pc-components/gpus/intel-arc-pro-b70-and-arc-pro-b65-gpus-bring-32gb-of-ram-to-ai-and-pro-apps-bigger-battlemage-finally-arrives-but-its-not-for-gaming), [Compute Market](https://www.compute-market.com/blog/best-consumer-gpu-local-llm-2026)) | 16–48 GB | Sweet spot for snappy interactive dense & MoE inference |
+| **Datacenter HBM2e / HBM3e (`CMP 170HX` / `MI325X`)** | `1.5` → `6.0 TB/s` ([vramcalculator](https://vramcalculator.com/nvidia-cmp-170hx-vram-unlock/), [GPU Smith](https://gpusmith.com/articles/en/pdfs/intel-gaudi-3-vs-h200-mi325x-2026.pdf)) | 64–256 GB | Maximum single-card decode & batched prefill |
+
+**Practical decision ladder for adding more RAM:**
+1. **Always add faster VRAM before slower RAM** when your model is **dense** (every parameter is read per token)—going from 600 GB/s VRAM to 60 GB/s system RAM cuts speed ~10×.
+2. **Adding cheap system RAM *does* make sense for:**
+   * **Sparse MoE models** (`--n-cpu-moe` in `llama.cpp`), where hot attention layers stay in VRAM and inactive experts live in DDR4/DDR5.
+   * **Long-context KV cache & preventing swap/NVMe thrashing** (`--mlock` in `llama.cpp`).
+3. **Populate *all* memory channels before chasing capacity**—an 8-channel EPYC running only 4 populated DIMMs leaves half its bandwidth on the table (as seen in the [Level1Techs #225826](https://forum.level1techs.com/t/deepseek-deep-dive-r1-at-home/225826?page=5) build).
+4. **Skip CXL for home rigs:** Buy a **used EPYC `7002`/`7003` DDR4 server** with 8 populated channels instead—you get higher bandwidth, simpler Linux support, and lower cost per GB today.
+
 ---
 
 ## Benchmarks (Cross-Hardware Snapshot)
