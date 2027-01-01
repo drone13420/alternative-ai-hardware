@@ -239,6 +239,31 @@ Chinese secondary-market vendors (e.g., `Sejishi`, `Dicasver` on AliExpress, Ali
 
 ---
 
+### 11. Weird & Experimental (Consoles, Mining Leftovers, Xeon Phi, Bare-Metal, RISC-V & Neuromorphic)
+
+For pure tinkering, curiosity, and pushing unexpected silicon into running local LLMs:
+
+* **Jailbroken PlayStation 5 Clusters (`PS5LM` & `ps5-llama-cluster`):**
+  * **[`PS5LM`](https://explainx.ai/blog/ps5lm-llama-cpp-jailbroken-ps5-local-llm-server-qwen-claude-code-2026):** Runs `llama.cpp` on a jailbroken PS5's GPU (55 tok/s headline), serving OpenAI- and Anthropic-compatible APIs to devices on your LAN. See also the [PS5 + Linux + LLMs resource index (`r/ps5homebrew`)](https://www.reddit.com/r/ps5homebrew/comments/1y3ro8g/ps5_linux_llms_agentic_ai_project_resource_index/).
+  * **[`fragtion/ps5-llama-cluster`](https://github.com/fragtion/ps5-llama-cluster):** Boots **two jailbroken PS5s into native Ubuntu (`ps5-linux`)** and pools them via `llama.cpp` RPC over gigabit Ethernet (8 GiB carve-out + 15.5 GiB GTT per console, Vulkan/RADV + MTP speculative decoding)—serving **`Qwen3.8-27B-GSQ-RCO IQ3_S` with vision at full 262K context (`q8_0` KV cache) at ~20 tok/s**.
+* **Xbox Series X|S (No Jailbreak Required):**
+  * **[`gianlucamazza/xllama`](https://github.com/gianlucamazza/xllama)** (Dec 2026): Runs `llama.cpp` GGUFs inside **official Xbox Developer Mode** using CPU + a **D3D12 GPU backend**.
+* **Ultra-Cheap Mining Leftovers (`P102-100` & `CMP 100-210`):**
+  * **`P102-100` (10 GB GDDR5X):** Four cards (~**\$200** total) reportedly ran **`Qwen3.8-27B` at 150K context** ([tproger.ru](https://tproger.ru/news/qwen4-35b-zapustili-na-rtx-3090-bez-os-i-cuda-zayavleno-300-toke)); see also [`r/LocalLLaMA` `P102-100` `llama.cpp` benchmarks](https://www.reddit.com/r/LocalLLaMA/comments/1o1wb1p/p102100_on_llamacpp_benchmarks/).
+  * **`CMP 100-210` (Volta GV100 mining card, 16 GB HBM2):** Cheap HBM2 cousin to the V100/`CMP 170HX` with quirky PCIe bandwidth limits; still actively benchmarked in the community ([`r/LocalLLaMA` cheap GPU battle](https://www.reddit.com/r/LocalLLaMA/comments/1f6hjwf/battle_of_the_cheap_gpus_lllama_31_8b_gguf_vs/), [bandwidth discussion](https://www.reddit.com/r/LocalLLaMA/comments/1ywu1y6/whats_the_best_amd_gpu_for_local_llm/)).
+* **Intel Xeon Phi (240-Core Retired Supercomputer Cards):**
+  * Dirt-cheap PCIe coprocessors packed with AVX-512 SIMD—a [`llama.cpp` PR](https://www.reddit.com/r/LocalLLaMA/comments/1bu7n12/llamacpp_pr_adding_support_for_xeon_phi_cards_240/) pushed a **4× inference speedup** on 240-core Xeon Phi cards.
+* **No-OS / Bare-Metal LLM Inference (Software Weirdness):**
+  * Late-December 2026 experiments include running **`Qwen4-35B` on an RTX 3090 with no OS and no CUDA** (claiming `300 tok/s`) and **`llm.asm`** beating `llama.cpp` by up to **2.6×** at peak ([tproger.ru](https://tproger.ru/news/qwen4-35b-zapustili-na-rtx-3090-bez-os-i-cuda-zayavleno-300-toke)).
+* **64-Core RISC-V Servers & Cursed ARM Hackintoshes:**
+  * **`Sophgo SG2044`:** 64-core commercially available RISC-V server CPU reaching `294 GFLOP/s` FP64 and **`107 GB/s` memory bandwidth** ([arXiv study](https://arxiv.org/html/2610.32632v1)).
+  * **50 TOPS RISC-V AI Laptop Mainboards:** DeepComputing's RISC-V AI PC / Framework Laptop 13 mainboards targeting local LLM inference ([DeepComputing](https://deepcomputing.io/news/)).
+  * **128-Core Ampere Altra Max Running macOS 27:** Jeff Geerling booted macOS 27 natively on a 128-core ARM workstation with an AMD Metal driver ([mlq.ai](https://mlq.ai/news/arm-hackintosh-boots-macos-27-on-128-core-ampere-cpu-with-amd-metal-driver/)).
+* **Neuromorphic Silicon (`Intel Loihi 2`, `IBM NorthPole`, `BrainChip Akida`):**
+  * Event-driven spiking neural networks—`Loihi 2` and `NorthPole` remain research-institution-only, while `Akida` IP is being licensed into RISC-V platforms ([DEV Community](https://dev.to/plasmon_imp/20260324snnvsgpuen-p0h), [ElProCus](https://www.elprocus.com/top-neuromorphic-chips-in-2025/)).
+
+---
+
 ## Benchmarks (Cross-Hardware Snapshot)
 
 > **Methodology Warning (Yes, This Is Messy!):** Community and paper benchmarks across alternative hardware are **not apples-to-apples**—they vary wildly by **model architecture, quantization, speculative decoding, context length, concurrency, power limit, and software stack**. Always compare the **Model / Quant**, **Backend / Stack**, and **Context / Notes** columns before ranking raw `tok/s`. Every figure below is pulled verbatim from its linked source.
