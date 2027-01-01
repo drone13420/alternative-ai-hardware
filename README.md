@@ -231,12 +231,15 @@ Ultra-low-power M.2 cards, SoC NPUs, and ARM dev kits targeting 2–25 W deploym
 * **Sparkle Arc Pro B60 Blower 24 GB:** [Micro Center](https://www.microcenter.com/product/705142/sparkle-intel-arc-pro-b60-blower-single-fan-ai-workstation-graphics-card)
 * **Other B60 models (GUNNIR 24 GB \$959–\$999, MAXSUN dual-GPU 48 GB \$2,159):** [Newegg Arc Pro B60 search](https://www.newegg.com/p/pl?d=arc+b60+pro)
 
-### Tenstorrent ASICs (Official Store)
-* **[Tenstorrent Hardware Store](https://tenstorrent.com/hardware/cards):**
-  * **Blackhole `p100a`** (120 Tensix cores, 28 GB GDDR6, active cooled) — **\$999**
-  * **Blackhole `p150a` / `p150b`** (active / passive) — **\$1,399**
-  * **Wormhole `n150s` / `n150d`** (passive / active) — **\$999 / \$1,099**
-  * **Wormhole `n300s` / `n300d`** (passive / active) — **\$1,399 / \$1,449**
+### Tenstorrent ASICs (Official Store & Secondary Market)
+* **[Tenstorrent Hardware Store](https://tenstorrent.com/hardware/cards)** *(cards listed as shipping in ~2 weeks, transit 2–5 weeks)*:
+  * **Blackhole `p100a`** (120 Tensix cores, 28 GB GDDR6, active cooled, up to 300 W) — **\$999**
+  * **Blackhole `p150a` / `p150b`** (active / passive, 32 GB GDDR6, 4× QSFP-DD 800G) — **\$1,399**
+  * **Wormhole `n150s` / `n150d`** (passive / active, up to 160 W) — **\$999 / \$1,099**
+  * **Wormhole `n300s` / `n300d`** (passive / active, dual-chip, up to 300 W) — **\$1,399 / \$1,449**
+  * **Interconnects & Cables:** `QSFP-DD 800G` 0.5 m DAC (Blackhole `p150`) **\$200** · Wormhole Galaxy `QSFP-DD 400G` 0.6 m DAC **\$68** · Warp 100 Bridge **\$56** (dual-slot) / **\$84** (triple-slot)
+* **Full Systems:** [TT-LoudBox](https://tenstorrent.com/hardware/tt-loudbox) (4× Wormhole `n300s`, 96 GB pool) · [Tenstorrent Galaxy](https://tenstorrent.com/hardware/galaxy) (32× Blackhole or Wormhole rack server)
+* **Secondary Market (eBay):** Complete used cards are very rare; mostly parts appear — [bare Wormhole ASIC chips (`8IPX28000.00B0`, ~\$67.50 each, chip only)](https://www.ebay.com/itm/406838088965) · [3D-printed Grayskull E150 cooling shroud (\$6)](https://www.ebay.com/itm/226413001508).
 
 ### Edge & SBC Accelerators
 * **Raspberry Pi AI HAT+ 2 (Hailo-10H, 40 TOPS INT4, 8 GB RAM):** [Official product page (\$200)](https://www.raspberrypi.com/products/ai-hat-plus-2/) · [PiShop.us (\$200)](https://www.pishop.us/product/raspberry-pi-ai-hat-2/) · [Vilros (\$236)](https://vilros.com/products/raspberry-pi-ai-hat-2) · [Adafruit](https://www.adafruit.com/product/6451) · [SparkFun](https://www.sparkfun.com/raspberry-pi-ai-hat-2.html) · [DigiKey (\$200)](https://www.digikey.com/en/products/detail/raspberry-pi/SC2166/28723081)
