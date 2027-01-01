@@ -126,11 +126,31 @@ A curated list of older, repurposed, workstation, unified-memory, edge/SBC, and 
 
 ---
 
-### 6. Non-GPU AI ASICs
+### 6. Non-GPU AI ASICs & FPGA PCIe Cards
 
-* **Tenstorrent Wormhole (`n150`/`n300`) & Blackhole (`p100a` / QuietBox 2):**
+#### Datacenter & Workstation AI ASICs
+* **Tenstorrent Wormhole (`n150`/`n300`) & Blackhole (`p100a`/`p150a`/`p150b` / QuietBox 2):**
   * Fully open-source software stack: [`TT-Metalium` & `TT-NN`](https://github.com/tenstorrent/tt-metal), [`TT-Forge` compiler](https://docs.tenstorrent.com/getting-started/operating-tt-software.html), [Tenstorrent `vLLM` dev branch](https://docs.tenstorrent.com/tt-vscode-toolkit/lessons/vllm-production/) (must match `TT-Metalium` commit via [`model_specs_output.json`](https://docs.tenstorrent.com/tt-vscode-toolkit/version-compat/)), and monitoring via [`tt-smi` / `TT-Toplike`](https://docs.tenstorrent.com/tools/index.html).
   * Community discussion: [Tenstorrent and the AI accelerator market? (Level1Techs)](https://forum.level1techs.com/t/tenstorrent-and-the-ai-accelerator-market/251517).
+
+| AI ASIC PCIe Card | Specs & Power | Software Stack | Availability / Notes |
+| --- | --- | --- | --- |
+| **Tenstorrent Wormhole / Blackhole** | `p100a` 28 GB / `p150` 32 GB GDDR6, up to 300 W ([store](https://tenstorrent.com/hardware/cards)) | Open-source [`TT-Metalium`, `TT-NN`](https://github.com/tenstorrent/tt-metal), `TT-Forge`, TT `vLLM` | **Direct retail:** `\$999–\$1,449` ([tenstorrent.com](https://tenstorrent.com/hardware/cards)) |
+| **Intel Gaudi 3 PCIe (`HL-338`)** | 128 GB HBM2e (`3.7 TB/s`), 600 W PCIe (900 W OAM), 24× 200 GbE, FP8 (no FP4) ([GPU Smith](https://gpusmith.com/articles/en/intel-gaudi-3-vs-h200-mi325x-2026)) | Intel Gaudi Software, PyTorch 2.14.1, `vLLM` Gaudi plugin ([ServerMonkey](https://www.servermonkey.com/accelerators/intel/intel-gaudi-3-pcie.html)) | Reseller quote-only for HL-338 PCIe; OAM kit list was `\$125,000` for 8 (~`\$15,625`/chip, June 2024) ([GPU Smith](https://gpusmith.com/hardware/gpus/intel-gaudi-3)) |
+| **FuriosaAI RNGD (PCIe)** | 512 TFLOPS FP8, 48 GB HBM3, 256 MB SRAM, 180 W TDP ([furiosa.ai](https://furiosa.ai/rngd)) | Furiosa SDK (`2026.3`/`2026.4`), FP8/INT4, continuous batching, prefix caching, K8s ([STH](https://www.servethehome.com/furiosaai-rngd-processor-for-sustainable-ai-compute/)) | Mass production Jan 2026; vendor claims up to **2× tok/s/kW** vs RTX PRO 6000 on `Qwen3-32B (FP8)` ([furiosa.ai](https://furiosa.ai/rngd)) |
+| **Qualcomm Cloud AI 100 Ultra (`AIC100`)** | 32 GB LPDDR5 (~1 TB/s), ~150 W PCIe Gen4 x16 (also dual-32 GB LPDDR4X mobile/edge variants) ([tiada.ae](https://www.tiada.ae/artificial-intelligence/)) | Qualcomm Cloud AI SDK / edge system integrations | Mostly OEM/industrial (e.g., Aetina AIP-FR68); rare standalone retail ([Substack review](https://axautikgroupllc.substack.com/p/here-is-why-the-qualcomm-cloud-ai)) |
+
+#### M.2 Edge AI ASICs (2–5 W Class)
+* **DEEPX `DX-M1` / `DX-M1M`:** 25 TOPS INT8 (`13 TOPS` on `DX-M1ML`), 1–4 GB LPDDR4x/LPDDR5, `2–5 W` ([Avnet Silica](https://my.avnet.com/silica/manufacturers/m/deepx/), [FAUN.dev](https://faun.dev/toolbox/deepx-dx-m1/)). Uses **`DXNN SDK` / `dxrt-runtime`** on Linux/Windows/Yocto/Android ([Electronics-Lab](https://www.electronics-lab.com/news/sixfab-raspberry-pi-5-ai-hat-brings-up-to-25-tops-ai-acceleration/)). On Raspberry Pi 5, hit **`28.1 tok/s`** (`Llama 3.2 1B`) and **`10.1 tok/s`** (`Qwen2.5 1.5B`) at ~6.55 W whole-board vs Hailo-10H's `22.0` / `7.5 tok/s` ([Sixfab benchmark](https://sixfab.com/blog/deepx-dx-m1-vs-hailo-10h-raspberry-pi-5-benchmark/)). Sixfab AI HAT+ variants listed at `\$63` (`DX-M1ML`) / `\$90–\$150` (`DX-M1M`) ([Electronics-Lab](https://www.electronics-lab.com/news/sixfab-raspberry-pi-5-ai-hat-brings-up-to-25-tops-ai-acceleration/), [Sixfab](https://sixfab.com/blog/raspberry-pi-5-ai-hat-benchmark-deepx-vs-hailo/)).
+* **Axelera Metis (`Embedded 110m`) & EdgeCortix `SAKURA-II`:** M.2 2280 cards rated at **214 TOPS INT8 (1 GB RAM)** and **60 TOPS INT8 (8 GB RAM)** respectively ([AIMultiple](https://aimultiple.com/robotics-processor)).
+
+#### FPGA PCIe Cards for AI / LLMs (High Tinker Factor)
+Unlike GPUs, FPGAs have **no drop-in `llama.cpp` or `vLLM` support**—you run custom RTL/HLS bitstreams via **AMD Vivado / Vitis, Vitis AI, or FINN** dataflow compilers ([arXiv survey](https://arxiv.org/html/2608.21657v1)). A [2026 review of 70 FPGA DL studies](https://www.mdpi.com/2079-9292/15/16/3536) found **zero end-to-end generative VLM implementations** on FPGA due to compile times, mutable KV-cache management, and memory limits—but niche/hybrid builds show real promise:
+* **Repurposed Kintex-7 PCIe FPGA — [`openTPU` (Level1Techs #258369)](https://forum.level1techs.com/t/running-llms-on-a-repurposed-kintex-7-pcie-card-opentpu/258369):** Full Apache-2.0 stack (RTL, compiler, simulator, chat client, profiler, and MoE expert streaming). Physical-card results (4-bit weights, INT8 LM head): **`LFM2.5-230M` at `82.1 tok/s`**, **`Qwen3-0.6B` at `30.7 tok/s`**—hitting **91–94%** of dual-DDR3 `17.1 GB/s` peak. Needs a Vivado license covering the device to rebuild.
+* **AMD/Xilinx Alveo `U55C` (16 GB HBM2), `U280` (8 GB HBM2 + DDR4), & `U50` (8 GB HBM2):**
+  * **`U55C` + `MI210` hybrid:** Offloading sparse/memory-bound stages to `U55C` achieved **`2.2×` speedup and `4.7×` energy reduction** vs GPU alone ([AMD HACC](https://www.amd-haccs.io/publications.html)). Also used for mixed-precision MAC research like [XtraMAC (ISCA 2026)](https://www.computer.org/csdl/proceedings-article/isca/2026/506500c536/2iG0Tjdvc6A).
+  * **`U280` (`AccLLM`):** W2A8KV4 quantization + pruning hit **`4.07×` energy efficiency and `2.98×` throughput** vs FlightLLM ([HF Papers](https://huggingface.co/papers?q=hybrid%20FPGA)).
+* **AMD Versal `V80` (`LUT-LLM` research):** Table-lookup vector-quantized inference achieved **`1.66×` lower latency than AMD MI210** and **`1.72×` higher energy efficiency than NVIDIA A100** on `Qwen 3 1.7B` (`2.16×` efficiency scaling to 32B) ([HF Papers](https://huggingface.co/papers?q=hybrid%20FPGA)).
 
 ---
 
@@ -184,6 +204,19 @@ Ultra-low-power M.2 cards, SoC NPUs, and ARM dev kits targeting 2–25 W deploym
 
 ---
 
+### 9. Dual-GPU Cards (Split-VRAM Gotchas & Modern Exceptions)
+
+Dual-die / dual-GPU cards advertise high total VRAM on one bracket—**always remember it is two separate memory pools**, not one unified framebuffer.
+
+| Card | VRAM Layout | Bandwidth / Die | TDP | Software Support | Verdict for Local AI |
+| --- | --- | --- | --- | --- | --- |
+| **AMD Radeon Pro Duo (2017, Polaris)** | **`2 × 16 GB` GDDR5** (32 GB total) ([HardwareZone](https://www.hardwarezone.com.sg/pc/components/tech-news-amd-s-new-polaris-based-radeon-pro-duo-will-compete-against-nvidia-geforce-gtx-titan-xp)) | `224 GB/s` per GPU (`448 GB/s` total) ([eBay spec](https://www.ebay.com/itm/198334918110)) | `250 W` (8+6-pin) ([Techgage](https://techgage.com/news/amd-announces-updated-radeon-pro-duo/)) | No modern ROCm (legacy GCN 4 / Polaris); Vulkan (`Mesa RADV`) only via `llama.cpp` | **Hard pass at ~\$437** ([TechPowerUp](https://www.techpowerup.com/232686/amd-announces-new-radeon-pro-duo-polaris-x2), [Notebookcheck](https://www.notebookcheck.net/AMD-announces-Radeon-Pro-Duo-dual-GPU-for-professionals.214630.0.html)) — slow bandwidth & split VRAM; buy a unified `P40` or `MI50` instead |
+| **NVIDIA Tesla K80 (Kepler)** | **`2 × 12 GB` GDDR5** (24 GB total) ([Level1Techs #197129](https://forum.level1techs.com/t/older-enterprise-gpus-for-hobby-ml/197129)) | Legacy Kepler GDDR5 | `300 W` passive | Very old CUDA; no 8-bit transformer / modern Flash-Attention ([Level1Techs #197129](https://forum.level1techs.com/t/older-enterprise-gpus-for-hobby-ml/197129)) | **Avoid for LLMs** — mostly hobbyist/historical curiosity |
+| **AMD Instinct MI250 / MI250X (OAM)** | **`2 × 64 GB` HBM2e** (128 GB total) ([willitrunai](https://willitrunai.com/gpus/instinct-mi250x-128gb)) | High-BW CDNA 2 HBM2e | Server OAM | Officially supported in ROCm 7.2 / Lemonade 11.6 ([idfs.ai](https://idfs.ai/blog/amd-gpus-for-ai-inference-2026), [Phoronix](https://www.phoronix.com/news/Lemonade-SDK-11.6)) | **Watchlist** — bespoke OAM socket & Cray EX235a vBIOS init crash ([Level1Techs MI250 thread](https://forum.level1techs.com/t/someone-needs-to-figure-out-how-to-adapt-mi250-gpus-to-pcie/250596/31)) |
+| **MAXSUN Intel Arc Pro B60 48G Turbo** | **`2 × 24 GB` GDDR6** (48 GB total) ([Newegg](https://www.newegg.com/p/pl?d=arc+b60+pro)) | Battlemage PCIe 5.0 x8 | Blower + vapor chamber | `vLLM` (`vllm-xpu-kernels`), [`intel/llm-scaler`](https://github.com/intel/llm-scaler) | **Modern exception** — `\$2,159` on Newegg; high-density single-card option if you already use Intel's `vLLM` stack |
+
+---
+
 ## Community Tips & Gotchas
 
 1. **`llama.cpp` vs `vLLM`:** Use [`llama.cpp` (or `llama-swap`) for single-stream chat/coding; use `vLLM` for concurrent multi-agent throughput](https://forum.level1techs.com/t/b70-or-r9700-help-decide/250288?page=2).
@@ -220,7 +253,7 @@ Ultra-low-power M.2 cards, SoC NPUs, and ARM dev kits targeting 2–25 W deploym
 ### Repurposed Mining & Legacy Datacenter GPUs (eBay)
 * **NVIDIA CMP 170HX:** [eBay search (25+ listings)](https://www.ebay.com/shop/nvidia-cmp-170hx?_nkw=nvidia+cmp+170hx) · [Example 8 GB listing #1](https://www.ebay.com/itm/236882729816) · [Example 8 GB listing #2](https://www.ebay.com/itm/227445922707) · [Example 10 GB listing](https://www.ebay.com/itm/306538668093) — *confirm PCI ID is [`10de:20c2`](https://forums.developer.nvidia.com/t/cheaper-way-to-go-1t-vram-170hx-4-sparks/378348) for 8→64 GB software unlock and plan for forced-air shroud cooling.*
 * **AMD BC-250 (16 GB):** [eBay search (25+ listings)](https://www.ebay.com/shop/amd-bc-250?_nkw=amd+bc+250) · [ASRock BC-250 stock BIOS](https://www.ebay.com/itm/267238260902) · [Modded 8-core BIOS bundle listings](https://www.ebay.com/shop/bc-250?_nkw=bc+250) *(~\$499.99 bundle noted).*
-* **AMD Instinct MI50 32 GB:** [Listing #1](https://www.ebay.com/itm/306045919612) · [Listing #2](https://www.ebay.com/itm/406013913455) · [Listing #3](https://www.ebay.com/itm/205802298789) · [Listing #4 (fan shroud)](https://www.ebay.com/itm/920087953021)
+* **AMD Instinct MI50 32 GB:** [Listing #1 (\$733 OBO)](https://www.ebay.com/itm/306045919612) · [Listing #2](https://www.ebay.com/itm/406013913455) · [Listing #3](https://www.ebay.com/itm/205802298789) · [Listing #4 (fan shroud)](https://www.ebay.com/itm/920087953021) · [AliExpress (~\$285–\$1,261)](https://www.aliexpress.com/w/wholesale-mi50-32gb-amd.html) — *Dec 2026 US eBay asks rose to ~\$698–\$930 ([openclawdc](https://openclawdc.com/blog/amd-mi50-32gb-local-llm/)) vs ~\$500–\$540 12-mo resale avg ([AMCompute](https://www.amcompute.com/appraisals/instinct-mi50-32gb)). Update Linux Mesa past `24.2.8` (breaks `IQ4_XS`; `25.2.8` works) ([openclawdc](https://openclawdc.com/blog/amd-mi50-32gb-local-llm/)).*
 * **AMD Instinct MI250 (Predictions watch):** [eBay search (25+ listings)](https://www.ebay.com/shop/amd-instinct-mi250?_nkw=amd+instinct+mi250) — *bespoke OAM module; firmware/PCIe adaptation is still unresolved ([Level1Techs thread](https://forum.level1techs.com/t/someone-needs-to-figure-out-how-to-adapt-mi250-gpus-to-pcie/250596/31)).*
 * **NVIDIA Tesla V100 32 GB:** [PCIe/SXM2 listing](https://www.ebay.com/itm/398013920853)
 * **NVIDIA Tesla P40 24 GB:** [Listing #1 (\$295 w/ cooling fan noted)](https://www.ebay.com/itm/398252240660) · [Listing #2](https://www.ebay.com/itm/116590232547) · [Listing #3](https://www.ebay.com/itm/155827144872)
@@ -253,4 +286,11 @@ Ultra-low-power M.2 cards, SoC NPUs, and ARM dev kits targeting 2–25 W deploym
 * **`PEX88096` PCIe 4.0 Switch & `SFF-8654 8i` Backplanes:** [eBay PCIe switch board search (\$142–\$459 noted)](https://www.ebay.com/shop/pcie-switch-board?_nkw=pcie+switch+board) · [Example ReBAR-tested listing](https://www.ebay.com/itm/377480955545) · [Example board + cables](https://www.ebay.com/itm/860121155855) · [AliExpress `PEX88096` listings (\$197.99–\$627.03)](https://www.aliexpress.com/w/wholesale-pex88096.html)
 * **AMD Strix Halo / Next-Gen Unified APUs:** [GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB)](https://www.gmktec.com/products/amd-ryzen%E2%84%A2-ai-max-395-evo-x2-ai-mini-pc) · [Micro Center EVO-X2](https://www.microcenter.com/product/695875/gmktec-evo-x2-ai-mini-pc) · [GMKtec EVO-X3 (upgraded OCuLink)](https://www.gmktec.com/products/gmktec-evo-x3-ai-mini-pc-amd-ryzen-ai-max-395) · [GMKtec EVO-X5 Pro (Ryzen AI Max+ PRO 495)](https://www.gmktec.com/products/gmktec-evo-x5-pro-amd-ryzen-ai-max-pro-495-ai-mini-pc)
 * **`Hailo-15H`:** No retail store listings verified yet; track [Hailo's official software/hardware suite](https://hailo.ai/products/hailo-software/hailo-ai-software-suite/) and [overview analysis](https://tobias-weiss.org/content/ai/gemma-4-raspberry-pi-hailo-8).
+
+### AMD Radeon AI PRO R9700 (32 GB) & FPGA Cards (eBay)
+* **AMD Radeon AI PRO R9700 32 GB:** [Micro Center ASRock Creator (\$1,799.99)](https://www.microcenter.com/product/702444/asrock-amd-radeon-ai-pro-r9700-creator-single-fan-ai-workstation-graphics-card) · [Micro Center Gigabyte TOP (\$1,799.99)](https://www.microcenter.com/product/699521/gigabyte-amd-radeon-ai-pro-r9700-top-single-fan-ai-workstation-graphics-card) · [Newegg (\$1,999.99–\$2,399.97+)](https://www.newegg.com/p/pl?d=radeon+ai+pro+r9700) · [BuildCores price tracker](https://www.buildcores.com/products/GPU/780usqig9/ASRock-AMD-Radeon-AI-PRO-R9700-Creator-32GB-GDDR6) · [TrackaLacker](https://www.trackalacker.com/products/showcase/amd-radeon-ai-pro-r9700)
+* **AMD/Xilinx Alveo FPGA Cards (eBay):** [`U55C` 16 GB HBM2 #1](https://www.ebay.com/itm/306899103372) · [`U55C` #2 (chipped corner, tested)](https://www.ebay.com/itm/306933125591) · [`U280`](https://www.ebay.com/itm/205898048902) · [`U50` search](https://www.ebay.com/shop/xilinx-alveo-u50?_nkw=xilinx+alveo+u50) · [`U50` listing](https://www.ebay.com/itm/395452257971)
+
+### Direct Google Shopping Searches
+* [MI50 32 GB](https://www.google.com/search?tbm=shop&q=AMD+Instinct+MI50+32GB) · [Intel Arc Pro B60 24 GB](https://www.google.com/search?tbm=shop&q=Intel+Arc+Pro+B60+24GB) · [Radeon AI PRO R9700 32 GB](https://www.google.com/search?tbm=shop&q=AMD+Radeon+AI+PRO+R9700+32GB) · [Tesla P40 24 GB](https://www.google.com/search?tbm=shop&q=NVIDIA+Tesla+P40+24GB)
 
