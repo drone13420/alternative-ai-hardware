@@ -306,6 +306,38 @@ Portable local AI breaks down into unified-memory x86 boxes, used Apple Silicon,
 
 ---
 
+### 14. Clusters, PCIe Bridging & RDMA
+
+Multi-GPU and multi-node scaling breaks down into three layers: **PCIe switching** (inside one host), **RDMA fabrics** (between nodes), and **distributed runtimes** (layer-split vs tensor-parallel).
+
+#### PCIe Bridging & Switching (Single Host, Many GPUs)
+Unlike passive motherboard bifurcation (which consumes CPU lanes and routes peer traffic through the CPU), a **Broadcom PLX/PEX switch** acts like an Ethernet switch for PCIe packets—letting multiple GPUs share **one upstream x16 slot** while getting **full switch-fabric P2P bandwidth** between downstream GPUs ([`r/LocalLLaMA` guide](https://www.reddit.com/r/LocalLLaMA/comments/1pt0av6/plxpex_pcie_40_seems_to_help_for_llms_and_p2p_ie/)).
+
+| Switch Tier | Chip Examples | Typical Config | Notes / Caveats |
+| --- | --- | --- | --- |
+| **PCIe Gen3** | `PEX8724` / `PEX8747` / `PEX8749` | `x8 → 4× OCuLink` or `x16 → multiple x16/x8` | Cheapest entry; tested in **6× `MI50`** builds ([`r/LocalLLaMA`](https://www.reddit.com/r/LocalLLaMA/comments/1utlh96/6x_mi50s_on_pcie_vs_4x_mi50s_on_pex8749_and_2x_on/)) |
+| **PCIe Gen4** | `PEX88048` / `PEX88096` | `x16 → 10× SFF-8654 8i` (x8) or `5× x16` | **Sweet spot** (~\$142–\$627 on eBay/AliExpress); even **daisy-chained** for 8-GPU rigs ([`r/LocalLLaMA`](https://www.reddit.com/r/LocalLLaMA/comments/1wpczeb/dailychained_plx_88096_switches_quad_rtx_5070_ti/)) |
+| **PCIe Gen5** | `PEX89000`-class | `x16 → 4× GPUs` or `8× NVMe` | **\$1,000+**; used `X399`/`TRX40` Threadripper boards with raw bifurcation lanes are often cheaper ([`r/LocalLLaMA`](https://www.reddit.com/r/LocalLLaMA/comments/1y8bk3b/this_pcie_50_expansion_card_turns_a_single_x16/)) |
+
+* **BIOS gotcha:** Consumer motherboards frequently hit **MMIO / PCIe port-allocation limits** around 6+ GPUs.
+
+#### RDMA & High-Speed Interconnects (Multi-Node)
+* **Apple RDMA over Thunderbolt 5 (macOS Tahoe `26.2+`):** Direct point-to-point cables with **no switch needed**—supported in **`MLX v0.30.1+`** and **[`exo`](https://github.com/exo-explore/exo)** for clustering Mac Studios/Minis ([Apple ML Research](https://machinelearning.apple.com/research/mlx-distributed-inference), [Jeff Geerling's 1.5 TB VRAM build](https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5/), [ExoLabs FAQ](https://exolabs.net/faq/what-is-rdma-over-thunderbolt-5/)).
+* **InfiniBand vs. RoCEv2 (x86 / Server / Home Lab):**
+  * **InfiniBand (HDR/NDR):** Purpose-built kernel-bypass RDMA via `ConnectX` HCAs—lowest latency and simpler congestion handling, but loud/expensive switches ([Spheron Guide](https://www.spheron.network/blog/gpu-networking-infiniband-roce-spectrum-x-guide/), [FlatKey](https://flatkey.ai/blog/infiniband-vs-roce)).
+  * **RoCEv2 (Ethernet):** Runs RDMA over standard Ethernet—cheaper gear, **but requires ECN/PFC tuning** so packet drops don't stall `NCCL` collectives ([arXiv 2026](https://arxiv.org/html/2604.13600v2), [TechInterview](https://www.techinterview.net/blog/rdma-rocev2-network-design-ai-clusters)).
+* **Mini-PC RDMA guides:** The **[Strix Halo Wiki — Clustering with RDMA](https://strixhalo.wiki/AI/Clustering_with_RDMA/)** covers `gufo` RDMA / `ds4-vllm` across Strix Halo boxes; **DGX Spark** ships dual 100/200 Gb `ConnectX-7` for switch-based `RoCEv2` clusters ([Aetherix White Papers](https://whitepapers.aetherix.com/papers/)).
+
+#### Cluster Software Stacks
+| Stack | Parallelism | Best For | Key Trade-off | Sources |
+| --- | --- | --- | --- | --- |
+| **[`exo`](https://github.com/exo-explore/exo)** | Auto-discovery + MLX / RDMA | Mac Studios & mixed LAN pools | Easy setup, Python overhead vs C++ | [Forge PC](https://forgepc.co.uk/versus/exo-vs-llama-cpp-rpc), [XERJ](https://xerj.org/compare/exo-vs-llama-cpp-2026) |
+| **[`llama.cpp` RPC](https://github.com/ggml-org/llama.cpp)** | **Layer split only** | Heterogeneous PCs, PS5s, Strix Halo | Memory-efficient, *not* fast (no TP; CPU clusters ~2–5 tok/s) | [Framework cluster](https://community.frame.work/t/building-a-two-node-amd-strix-halo-cluster-for-llms-with-llama-cpp-rpc-minimax-m2-glm-4-6/77583), [Fungies](https://fungies.io/multi-node-local-llm-inference-guide-2026/) |
+| **`vLLM` + Ray / `NCCL` / `RCCL`** | **Tensor Parallel (TP) + Expert Parallel (EP)** | Matched GPUs on PEX switch or RDMA | Fastest throughput; requires low-latency fabric | [Spheron](https://www.spheron.network/blog/gpu-networking-infiniband-roce-spectrum-x-guide/) |
+| **`Prima.cpp` / `distributed-llama`** | Low-bandwidth split | Mixed everyday devices over Wi-Fi/1GbE | Niche/experimental | [`Prima.cpp` paper](https://arxiv.org/html/2504.08791v3), [XERJ](https://xerj.org/compare/exo-vs-distributed-llama-2026) |
+
+---
+
 ## Benchmarks (Cross-Hardware Snapshot)
 
 > **Methodology Warning (Yes, This Is Messy!):** Community and paper benchmarks across alternative hardware are **not apples-to-apples**—they vary wildly by **model architecture, quantization, speculative decoding, context length, concurrency, power limit, and software stack**. Always compare the **Model / Quant**, **Backend / Stack**, and **Context / Notes** columns before ranking raw `tok/s`. Every figure below is pulled verbatim from its linked source.
