@@ -211,3 +211,34 @@ Ultra-low-power M.2 cards, SoC NPUs, and ARM dev kits targeting 2–25 W deploym
 ### Dark-Horse Wildcard
 * **More Open-Source Custom Inference Engines Replacing Vendor Stacks:** The late-2026 surge of single-architecture engines—[`VoltaXceed`](https://forum.level1techs.com/t/tesla-v100-sm-70-standalone-c-20-cuda-engine-voltaxceed-v0-4-1-stock-lossless-742-tok-s-qwen4-35b-405-120b-flash-next-268-mistral-5/262423) for `sm_70`, [`Talus`](https://forum.level1techs.com/t/strix-halo-tuned-rust-engine/259719) for `gfx1151`, [`open_rknpu2_lm_infer`](https://www.reddit.com/r/LocalLLaMA/comments/1xb45bq/i_built_an_rk3588_npu_runtime_without_any/) for RK3588, and [`iacopPBK/llama.cpp-gfx906`](https://github.com/iacopPBK/llama.cpp-gfx906)—suggests the next big "hardware find" may actually be **software**: LLM-assisted custom kernels breathing 2×–5× new life into abandoned silicon that official drivers have already dropped.
 
+---
+
+## Where to Buy
+
+*Snapshot captured **January 2027**. Secondary-market pricing and stock (especially on eBay) fluctuate constantly—always verify the exact variant, PCI ID, and included cooling before buying.*
+
+### Repurposed Mining & Legacy Datacenter GPUs (eBay)
+* **NVIDIA CMP 170HX:** [eBay search (25+ listings)](https://www.ebay.com/shop/nvidia-cmp-170hx?_nkw=nvidia+cmp+170hx) · [Example 8 GB listing #1](https://www.ebay.com/itm/236882729816) · [Example 8 GB listing #2](https://www.ebay.com/itm/227445922707) · [Example 10 GB listing](https://www.ebay.com/itm/306538668093) — *confirm PCI ID is [`10de:20c2`](https://forums.developer.nvidia.com/t/cheaper-way-to-go-1t-vram-170hx-4-sparks/378348) for 8→64 GB software unlock and plan for forced-air shroud cooling.*
+* **AMD BC-250 (16 GB):** [eBay search (25+ listings)](https://www.ebay.com/shop/amd-bc-250?_nkw=amd+bc+250) · [ASRock BC-250 stock BIOS](https://www.ebay.com/itm/267238260902) · [Modded 8-core BIOS bundle listings](https://www.ebay.com/shop/bc-250?_nkw=bc+250) *(~\$499.99 bundle noted).*
+* **AMD Instinct MI50 32 GB:** [Listing #1](https://www.ebay.com/itm/306045919612) · [Listing #2](https://www.ebay.com/itm/406013913455) · [Listing #3](https://www.ebay.com/itm/205802298789) · [Listing #4 (fan shroud)](https://www.ebay.com/itm/920087953021)
+* **AMD Instinct MI250 (Predictions watch):** [eBay search (25+ listings)](https://www.ebay.com/shop/amd-instinct-mi250?_nkw=amd+instinct+mi250) — *bespoke OAM module; firmware/PCIe adaptation is still unresolved ([Level1Techs thread](https://forum.level1techs.com/t/someone-needs-to-figure-out-how-to-adapt-mi250-gpus-to-pcie/250596/31)).*
+* **NVIDIA Tesla V100 32 GB:** [PCIe/SXM2 listing](https://www.ebay.com/itm/398013920853)
+* **NVIDIA Tesla P40 24 GB:** [Listing #1 (\$295 w/ cooling fan noted)](https://www.ebay.com/itm/398252240660) · [Listing #2](https://www.ebay.com/itm/116590232547) · [Listing #3](https://www.ebay.com/itm/155827144872)
+* **NVIDIA Tesla P100 16 GB:** [Listing #1](https://www.ebay.com/itm/397969112749) · [Listing #2](https://www.ebay.com/itm/314218716538)
+
+### Intel Arc Pro B60 (24 GB / 48 GB Dual-GPU)
+* **ASRock Arc Pro B60 Creator 24 GB:** [Newegg (\$999.99)](https://www.newegg.com/asrock-intel-arc-pro-b60-24gb-graphics/p/N82E16814930148) · [Micro Center](https://www.microcenter.com/product/704236/asrock-intel-arc-pro-b60-creator-single-fan-ai-workstation-graphics-card)
+* **Sparkle Arc Pro B60 Blower 24 GB:** [Micro Center](https://www.microcenter.com/product/705142/sparkle-intel-arc-pro-b60-blower-single-fan-ai-workstation-graphics-card)
+* **Other B60 models (GUNNIR 24 GB \$959–\$999, MAXSUN dual-GPU 48 GB \$2,159):** [Newegg Arc Pro B60 search](https://www.newegg.com/p/pl?d=arc+b60+pro)
+
+### Tenstorrent ASICs (Official Store)
+* **[Tenstorrent Hardware Store](https://tenstorrent.com/hardware/cards):**
+  * **Blackhole `p100a`** (120 Tensix cores, 28 GB GDDR6, active cooled) — **\$999**
+  * **Blackhole `p150a` / `p150b`** (active / passive) — **\$1,399**
+  * **Wormhole `n150s` / `n150d`** (passive / active) — **\$999 / \$1,099**
+  * **Wormhole `n300s` / `n300d`** (passive / active) — **\$1,399 / \$1,449**
+
+### Edge & SBC Accelerators
+* **Raspberry Pi AI HAT+ 2 (Hailo-10H, 40 TOPS INT4, 8 GB RAM):** [Official product page (\$200)](https://www.raspberrypi.com/products/ai-hat-plus-2/) · [PiShop.us (\$200)](https://www.pishop.us/product/raspberry-pi-ai-hat-2/) · [Vilros (\$236)](https://vilros.com/products/raspberry-pi-ai-hat-2) · [Adafruit](https://www.adafruit.com/product/6451) · [SparkFun](https://www.sparkfun.com/raspberry-pi-ai-hat-2.html) · [DigiKey (\$200)](https://www.digikey.com/en/products/detail/raspberry-pi/SC2166/28723081)
+* **NVIDIA Jetson Orin Nano Super Developer Kit (8 GB):** [NVIDIA "Where to Buy"](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/) · [Newegg (\$399)](https://www.newegg.com/nvidia-jetson-orin-nano-super-developer-kit/p/N82E16813190033) · [Seeed Studio](https://www.seeedstudio.com/NVIDIAr-Jetson-Orintm-Nano-Super-Developer-Kit-Bundle.html) · [SparkFun](https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html)
+
