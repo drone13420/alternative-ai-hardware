@@ -217,6 +217,60 @@ Dual-die / dual-GPU cards advertise high total VRAM on one bracket—**always re
 
 ---
 
+## Benchmarks (Cross-Hardware Snapshot)
+
+> **Methodology Warning (Yes, This Is Messy!):** Community and paper benchmarks across alternative hardware are **not apples-to-apples**—they vary wildly by **model architecture, quantization, speculative decoding, context length, concurrency, power limit, and software stack**. Always compare the **Model / Quant**, **Backend / Stack**, and **Context / Notes** columns before ranking raw `tok/s`. Every figure below is pulled verbatim from its linked source.
+
+### A. Discrete GPUs, Unlocked Mining Cards, & Multi-GPU Rigs
+
+| Hardware Setup | Model / Quant | Backend / Stack | Decode (tok/s) | Prefill / PP (tok/s) | Notes / Context / Power | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| **1× CMP 170HX 64 GB** | `Qwen3.8-27B Q4_K_M` | `llama-bench` | `40.71` | — | `180 W` (-28% power, -14 °C vs 250 W) | [note.com](https://note.com/lucid_lily5988/n/n3c9c3e0a162e?hl=en) |
+| **1× CMP 170HX 64 GB** | `GLM 5.3 Flash` 321B (Maya-S24, 94.7 GB) | Project Maya v1.1.8 | `20.6` | `797` (8K) | 32K ctx, no drafting; 56 GB VRAM + RAM + NVMe | [vramcalculator.com](https://vramcalculator.com/nvidia-cmp-170hx-vram-unlock/) |
+| **2× CMP 170HX 64 GB** | VnimanieAI INT4 W4A16 | `vLLM` TP2/EP + MTP4 | `111.3` avg | `~2,300` (262k) | PCIe Gen2 x8/card, P2P on | [Level1Techs #253947](https://forum.level1techs.com/t/couldnt-resist-grabbing-a-cmp-170hx-and-now-im-in-a-sticky-position/253947) |
+| **4× CMP 170HX 64 GB** | `DeepSeek V4.1 Flash 1214` | Dec 2026 recipe | `244` (prose, c1) | `~12,000` | Up from `170` prose / `297` code on Nov recipe | [vramcalculator.com](https://vramcalculator.com/nvidia-cmp-170hx-vram-unlock/) |
+| **4× CMP 170HX 80 GB** | `DeepSeek-V4.1-Flash-1017` (476 GiB) | Patched `vLLM` TP4+EP4 | `531` (c1) / `1,670` (c6) | `6,632` (6×32K) | `180 W`/card (`2,084` c8 @ 250 W); single-rig report | [vramcalculator.com](https://vramcalculator.com/nvidia-cmp-170hx-vram-unlock/) |
+| **1× Tesla V100 16 GB PCIe** | `Mistral 5` 95B (`4.2bpw`, offload) | `VoltaXceed v0.4.1` | `74.8` raw / `117.3` peak | `1,639` (4K) / `1,450` (32K) | CUDA 12.9 (`< R590` driver); prose `70.1` | [Level1Techs #262423](https://forum.level1techs.com/t/tesla-v100-sm-70-standalone-c-20-cuda-engine-voltaxceed-v0-4-1-stock-lossless-742-tok-s-qwen4-35b-405-120b-flash-next-268-mistral-5/262423) |
+| **4× Tesla V100 16 GB NVLink** | `Mistral 5` 95B (`4.2bpw`, VRAM) | `VoltaXceed v0.4.1` | `156.7` raw / `305.8` peak | `5,069` (4K) / `4,412` (32K) | Prose `232.0` (relaxed T=0) | [Level1Techs #262423](https://forum.level1techs.com/t/tesla-v100-sm-70-standalone-c-20-cuda-engine-voltaxceed-v0-4-1-stock-lossless-742-tok-s-qwen4-35b-405-120b-flash-next-268-mistral-5/262423) |
+| **6× V100 Hybrid (4 NVL + 2 PCIe)** | `Mistral 5` 95B (`5.1bpw`) | `VoltaXceed v0.4.1` | `144.4` raw / `302.8` peak | `5,200` (4K) / `4,567` (32K) | Separate outlier rig: `1,002.3` relaxed / `886.3` strict | [Level1Techs #262423](https://forum.level1techs.com/t/tesla-v100-sm-70-standalone-c-20-cuda-engine-voltaxceed-v0-4-1-stock-lossless-742-tok-s-qwen4-35b-405-120b-flash-next-268-mistral-5/262423) |
+| **V100-SXM2 (POWER9)** | LLM inference | `ninfer-volta-power` | `159–223` | `6,000` | CUDA 12.4 containerized (`ppc64le`) | [GitHub `sm-70`](https://github.com/topics/sm-70) |
+| **1× GTX 1080 Ti (11 GB)** | ZAYA (512-tok prompt) | `llama.cpp` `b12977` | `11.84` (CUDA) vs `12.52` (CPU) | CUDA `2.2×–6.2×` > Vulkan | Vulkan decoded faster on all 5 models tested | [Level1Techs #262067](https://forum.level1techs.com/t/llama-cpp-on-a-gtx-1080-ti-vulkan-decoded-faster-than-cuda-on-every-model-tested-and-cuda-ran-near-cpu-speed/262067) |
+| **2× Instinct MI50 32 GB** | `177B MoE` | ROCm / `gfx906` | `111–119` | — | `150 W` per card | [Level1Techs `llm` tag](https://forum.level1techs.com/tag/llm/1330) |
+| **Instinct MI50 (`gfx906`)** | `Qwen 3.8 27B Q6_K` + DFlash2 | [`gfx906-llama-cpp`](https://github.com/milpster/gfx906-llama-cpp) | `13.6` (vs `13.5` mainline) | `252.6` (120k fill vs `231.1`) | +14.1% PP / +9.3% fill at ~200k ctx | [Level1Techs #254257](https://forum.level1techs.com/t/glm-and-i-created-a-llama-cpp-fork-optimized-for-amd-gfx906-mi50-mi60-radeon-vii-gcn-hip/254257) |
+| **1× RX 7900 XT (20 GB) + 96 GB DDR5** | `Qwen3.8-27B` / `Flash-Next` | `llama.cpp` / `Strata` | `30–40` / `60–80` | `~1,000` / `1,500` | Ryzen 7 7700, `CSG-RCO-IQ3_S` noted | [Level1Techs #258522](https://forum.level1techs.com/t/running-local-llms-gpu-recommendations/258522) |
+| **1× RX 7900 XTX (24 GB) + 64 GB DDR5** | `Qwen3.8 Flash` (170B MoE) | MoE offload | `25–35` | — | 60k ctx out of 90k available @ Q4 | [Level1Techs #258040](https://forum.level1techs.com/t/nvidia-v100-vs-amd-395/258040) |
+| **1× AMD AI PRO R9700 (32 GB)** | `27B` model | `llama.cpp` (ROCm 7.2.4) | `31.7` | — | Beats RTX 5070 Ti (`30.3`, offloading); 9B favors 5070 Ti | [geotoolbox.ai](https://geotoolbox.ai/blog/local-llm-hardware) |
+| **2× AMD AI PRO R9700 (64 GB)** | `gpt-oss-120b` | `llama.cpp` (ROCm 7.2.4) | `>100` | — | Tested alongside Strix Halo host | [Level1Techs #254736](https://forum.level1techs.com/t/franken-strix-halo-2x-r9700s-128gb-strix-halo-unified-memory/254736) |
+| **Intel Arc Pro B60 multi-GPU** | 8k in / 256 out bench | `vLLM` `P2P (FLASH_ATTN)` | `23.98` (peak `34.00`) | Total `791.28` | TTFT `3,132 ms` (vs `46,165 ms` `TRITON_ATTN`) | [Level1Techs #252516](https://forum.level1techs.com/t/llm-adventures-with-intel-arc-pro-b60s-p2p-vllm/252516) |
+
+### B. Unified Memory APUs, Repurposed Mining APUs, & CPU Offload
+
+| Hardware Setup | Model / Quant | Backend / Stack | Decode (tok/s) | Prefill / PP (tok/s) | Notes / Context / Power | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| **AMD BC-250 (24-CU stock → 40-CU)** | `QwQ-32B IQ2_M` | `llama.cpp` (Vulkan) | `9.6 → 14.9` (+55%) | — | `101 W → 116 W` median; `357 GB/s` BW | [Level1Techs #255207](https://forum.level1techs.com/t/anyone-going-to-repurpose-a-bc250-crypto-gpu-for-local-ai/255207) |
+| **AMD BC-250 (40-CU unlock)** | `Qwen3.5-35B-A3B` MoE | `llama.cpp` (Vulkan) | `74 → 48` (4K→64K) | — | 2/2 needle retrieval at each tier | [Level1Techs #255207](https://forum.level1techs.com/t/anyone-going-to-repurpose-a-bc250-crypto-gpu-for-local-ai/255207) |
+| **AMD BC-250 (stock)** | `qwen3.5:9b` dense | `llama.cpp` (Vulkan) | `16.4` (64K ctx) | — | 5/5 needles at 128K (`ttm.pages_limit=16 GiB`) | [Level1Techs #255207](https://forum.level1techs.com/t/anyone-going-to-repurpose-a-bc250-crypto-gpu-for-local-ai/255207) |
+| **AMD Strix Halo (`gfx1151`, 128 GB)** | Looped `Qwen3.8-Flash-Next` (`UD-IQ4_XS`) | `Strata` (TheRock 7.14.1) | `~47` | Warm TTFT `0.19 s` | DFlash2, `131K` max ctx, ~65 GiB alloc | [Level1Techs #261490](https://forum.level1techs.com/t/looped-qwen3-8-flash-next-running-on-strix-halo-gfx1151-with-strata-47-tok-s/261490) |
+| **AMD Strix Halo (`gfx1151`, 128 GB)** | `Flash-Next` edits | `Talus` (Rust engine) | `108` (vs `99` Gufo) | `1.3–2×` > patched `llama.cpp` | Tuned int8 prompt GEMMs for `gfx1151` | [Level1Techs #259719](https://forum.level1techs.com/t/strix-halo-tuned-rust-engine/259719) |
+| **EPYC 7543 + 512 GB DDR4 + L40S** | `DeepSeek R1 Q1_S` | `llama.cpp` (`NPS0`) | `6.38` (`tg128`) | `73.43` (`pp512`) | 4 of 8 mem channels; `vLLM` CPU was `0.2` on 1.5B | [Level1Techs #225826](https://forum.level1techs.com/t/deepseek-deep-dive-r1-at-home/225826?page=5) |
+
+### C. Edge, SBC, ASIC, & FPGA Accelerators
+
+| Hardware | Model / Quant | Stack | Decode (tok/s) | Prefill / Notes | Power | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Hailo-10H (40 TOPS INT4)** | `Phi-2` (2.7B) / `Llama 3 8B` | HailoRT GenAI | `19` / `11` | `2.8 GB` / `5.2 GB` LPDDR4 | `<5 W` | [codesota.com](https://www.codesota.com/embedded-ai/hailo-10h-llms) |
+| **Hailo-10H (40 TOPS INT4)** | `Qwen2-1.5B-Instruct` | HailoRT GenAI | `9.45` | `~0.22 J/tok` (`4.5 tok/s/W`) | `2.1 W` avg | [PromptQuorum](https://www.promptquorum.com/power-local-llm/edge-ai-hardware-for-local-llms) |
+| **DEEPX `DX-M1` (25 TOPS INT8)** | `Llama 3.2 1B` / `Qwen2.5 1.5B` | `DXNN SDK` / `dxrt` | `28.1` / `10.1` | Beats Hailo-10H (`22.0` / `7.5`) | `~6.55 W` (whole Pi 5) | [Sixfab](https://sixfab.com/blog/deepx-dx-m1-vs-hailo-10h-raspberry-pi-5-benchmark/) |
+| **Rockchip RK3588 NPU** | `Qwen3.5-4B` | `RKLLM 1.3.1` vs `open_rknpu2_lm_infer` | `5.54` vs `10.61` (512 ctx) | PP: `58.35` vs `147.83` (512 tok) | Shared LPDDR | [r/LocalLLaMA](https://www.reddit.com/r/LocalLLaMA/comments/1xb45bq/i_built_an_rk3588_npu_runtime_without_any/) |
+| **Rockchip RK3588 CPU** | `Qwen2.5-1.5B Q4` | `llama.cpp` (CPU) | `22.57` | vs `~15 tok/s` on NPU via RKLLM | Board power | [Medium](https://medium.com/@roanmonteiro/youre-buying-memory-not-tops-every-home-ai-box-in-2026-from-a-130-hailo-to-a-22-000-mac-c87a768d9660) |
+| **Jetson Orin Nano Super (8 GB)** | `Granite 3.3-2B` | `llama.cpp` (CUDA) | `25.4` | 67 TOPS, 102 GB/s LPDDR5 | Super mode | [r/LocalLLaMA](https://www.reddit.com/r/LocalLLaMA/comments/1sihoyk/jetson_orin_nano_8gb_model_speed_benchmarks/) |
+| **Kintex-7 PCIe FPGA** | `LFM2.5-230M` / `Qwen3-0.6B` (4-bit) | `openTPU` (Apache-2.0) | `82.1` / `30.7` | 91–94% of dual-DDR3 `17.1 GB/s` peak | PCIe FPGA | [Level1Techs #258369](https://forum.level1techs.com/t/running-llms-on-a-repurposed-kintex-7-pcie-card-opentpu/258369) |
+| **Alveo `U55C` + `MI210` hybrid** | Sparse/mem-bound offload | Custom FPGA+GPU | **`2.2×` speedup** | **`4.7×` energy reduction** vs GPU only | Hybrid | [AMD HACC](https://www.amd-haccs.io/publications.html) |
+| **Alveo `U280` FPGA** | W2A8KV4 pruned LLM | `AccLLM` | **`2.98×` throughput** | **`4.07×` energy efficiency** vs FlightLLM | PCIe FPGA | [HF Papers](https://huggingface.co/papers?q=hybrid%20FPGA) |
+| **AMD Versal `V80` FPGA** | `Qwen 3 1.7B` / `32B` | `LUT-LLM` | `1.66×` lower latency vs MI210 | `1.72×` (1.7B) / `2.16×` (32B) eff. vs A100 | PCIe FPGA | [HF Papers](https://huggingface.co/papers?q=hybrid%20FPGA) |
+
+---
+
 ## Community Tips & Gotchas
 
 1. **`llama.cpp` vs `vLLM`:** Use [`llama.cpp` (or `llama-swap`) for single-stream chat/coding; use `vLLM` for concurrent multi-agent throughput](https://forum.level1techs.com/t/b70-or-r9700-help-decide/250288?page=2).
