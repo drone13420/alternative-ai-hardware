@@ -411,6 +411,35 @@ China's DRAM capacity is scaling rapidly, **but it has not crashed DDR5 prices**
 * **U.S. Section 1260H delisting (Dec 29, 2026):** The Pentagon removed **CXMT** from its Section 1260H list of Chinese military companies *"without prejudice"* ([Federal Register](https://www.federalregister.gov/documents/2026/12/29/2026-26493/notice-of-removal-of-designated-chinese-military-company), [Tom's Hardware](https://www.tomshardware.com/pc-components/dram/us-removes-ban-from-chinas-premiere-memory-chip-maker-to-allow-more-dram-to-flow-to-federal-contractors-cxmt-removed-from-list-of-barred-chinese-military-companies), [TechPowerUp](https://www.techpowerup.com/356192/u-s-government-removes-cxmt-from-restricted-chinese-companies-list)) to comply with the Aug 18, 2026 *Hesai* due-process ruling after CXMT sued. **Caveat:** This lifts Pentagon/federal-contractor procurement restrictions (scheduled for 2027), **not** Commerce Department export controls on chipmaking equipment—and DoD can relist CXMT on additional grounds ([AI Weekly](https://aiweekly.co/alerts/pentagon-pulls-cxmt-from-1260h-list-after-hesai-due-process-ruling), [Tribune India](https://www.tribuneindia.com/news/business/us-removes-chinese-chipmaker-cxmt-from-pentagons-list-of-chinese-military-companies/)).
 * **Consumer module brands (`KingBank`, `Gloway`, `Asgard`, `Juhor`, `KingSpec`):** These are **module assemblers, not fabs**. Higher-end `KingBank` (`KFXB` / `SOARBLADE`) kits on [AliExpress](https://www.aliexpress.com/w/wholesale-kingbank-ddr5.html) actually use **SK hynix A-die/M-die** (~\$535–\$715 for 2×16 GB DDR5-6000 CL28/CL30 in late 2026), while cheaper `"Select Chip"` kits mix in CXMT or other dies ([AliExpress CXMT search](https://www.aliexpress.com/w/wholesale-ddr5-ram-cxmt.html)). A 64 GB CXMT DDR5-5600 RDIMM hit **18,999 RMB (~\$2,800)** at retail—pricier than Samsung ([Notebookcheck](https://www.notebookcheck.net/CXMT-s-budget-DDR5-RAM-is-now-pricier-than-Samsung-s-as-AI-demand-keeps-memory-prices-climbing.1353077.0.html)).
 
+#### Memory Types Across Repo Hardware (Static Mermaid Charts)
+Counts and capacities below mirror the 59 entries tracked in [`hardware_db.csv`](./hardware_db.csv).
+
+```mermaid
+xychart-beta
+    title "Hardware Entries by Memory Family (59 Total in hardware_db.csv)"
+    x-axis ["GDDR6+", "LPDDR", "HBM", "GDDR5", "DDR", "None"]
+    y-axis "Entries" 0 --> 24
+    bar [20, 15, 14, 6, 3, 1]
+```
+
+| Category | GDDR6+ | LPDDR | HBM | GDDR5 | DDR | None | Total |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Discrete GPU** | 8 | 0 | 7 | 6 | 0 | 0 | 21 |
+| **ASIC / FPGA** | 2 | 3 | 7 | 0 | 1 | 0 | 13 |
+| **Unified / Box** | 4 | 8 | 0 | 0 | 0 | 0 | 12 |
+| **FrankenGPU** | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
+| **Edge / SBC** | 0 | 4 | 0 | 0 | 0 | 1 | 5 |
+| **Host / CXL** | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
+| **Total** | **20** | **15** | **14** | **6** | **3** | **1** | **59** |
+
+```mermaid
+xychart-beta
+    title "Peak Memory Capacity (GB) — Representative Platforms"
+    x-axis ["Orin", "P40", "R9700", "RNGD", "B60-2x", "CMP170", "S180", "Gaudi3", "DGX-Sp", "StrixH", "Gorgon", "X500", "D270", "M5Ult", "CXL"]
+    y-axis "Max Memory (GB)" 0 --> 520
+    bar [8, 24, 32, 48, 48, 80, 96, 128, 128, 128, 192, 192, 480, 512, 512]
+```
+
 ---
 
 ### 16. Chinese GPUs, APUs & AI Accelerators
