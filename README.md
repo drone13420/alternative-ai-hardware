@@ -2,6 +2,8 @@
 
 A curated list of older, repurposed, workstation, unified-memory, edge/SBC, and non-GPU AI hardware—featuring real community builds and benchmarks from the [Level1Techs Forums](https://forum.level1techs.com/c/high-performance-computing/deep-machine-learning-ai/155), along with what software stacks, backends, and custom forks each platform actually supports. Every claim, software status, and benchmark figure links directly to its source.
 
+> **Database / Spreadsheet:** For filterable, structured specs (memory type, capacity, bandwidth, TDP, interface, backends, pricing, and source URLs across 59 cards, boards, APUs, and AI accelerators—including late-2026 Chinese GPUs/AI cards), see [`hardware_db.csv`](./hardware_db.csv).
+
 ---
 
 ## Quick Software Compatibility Matrix
